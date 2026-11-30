@@ -1,0 +1,248 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidWorkshopSettings(data) {
+      return data.keys().hasAll([
+        'ownerId', 'workshopName', 'phone', 'address', 'cnpj',
+        'warrantyText', 'defaultValidityDays', 'nextQuoteSeq',
+        'nextOrderSeq', 'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'workshopName', 'phone', 'address', 'cnpj',
+        'warrantyText', 'defaultValidityDays', 'nextQuoteSeq',
+        'nextOrderSeq', 'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid &&
+      data.workshopName is string && data.workshopName.size() >= 1 && data.workshopName.size() <= 100 &&
+      data.phone is string && data.phone.size() <= 30 &&
+      data.address is string && data.address.size() <= 200 &&
+      data.cnpj is string && data.cnpj.size() <= 30 &&
+      data.warrantyText is string && data.warrantyText.size() <= 500 &&
+      data.defaultValidityDays is number && data.defaultValidityDays >= 1 && data.defaultValidityDays <= 365 &&
+      data.nextQuoteSeq is number && data.nextQuoteSeq >= 1 &&
+      data.nextOrderSeq is number && data.nextOrderSeq >= 1 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidInventoryItem(data) {
+      return data.keys().hasAll([
+        'ownerId', 'name', 'sku', 'category', 'brand', 'compatibility',
+        'location', 'quantity', 'minQuantity', 'costPrice', 'salePrice',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'name', 'sku', 'category', 'brand', 'compatibility',
+        'location', 'quantity', 'minQuantity', 'costPrice', 'salePrice',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid &&
+      data.name is string && data.name.size() >= 1 && data.name.size() <= 120 &&
+      data.sku is string && data.sku.size() <= 40 &&
+      data.category in ['Pecas', 'Oleos', 'Pneus', 'Freios', 'Transmissao', 'Eletrica', 'Motor', 'Acessorios', 'Outros'] &&
+      data.brand is string && data.brand.size() <= 80 &&
+      data.compatibility is string && data.compatibility.size() <= 150 &&
+      data.location is string && data.location.size() <= 60 &&
+      data.quantity is number && data.quantity >= 0 &&
+      data.minQuantity is number && data.minQuantity >= 0 &&
+      data.costPrice is number && data.costPrice >= 0 &&
+      data.salePrice is number && data.salePrice >= 0 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidItemsList(items) {
+      return items is list && items.size() <= 50 && (
+        items.size() == 0 || (
+          items[0] is map &&
+          items[0].keys().hasAll(['id', 'name', 'type', 'quantity', 'unitPrice', 'inventoryItemId']) &&
+          items[0].keys().hasOnly(['id', 'name', 'type', 'quantity', 'unitPrice', 'inventoryItemId']) &&
+          items[0].id is string && items[0].id.size() >= 1 && items[0].id.size() <= 64 &&
+          items[0].name is string && items[0].name.size() >= 1 && items[0].name.size() <= 150 &&
+          items[0].type in ['peca', 'servico'] &&
+          items[0].quantity is number && items[0].quantity > 0 &&
+          items[0].unitPrice is number && items[0].unitPrice >= 0 &&
+          items[0].inventoryItemId is string && items[0].inventoryItemId.size() <= 128
+        )
+      );
+    }
+
+    function isValidQuote(data) {
+      return data.keys().hasAll([
+        'ownerId', 'code', 'customerName', 'customerPhone', 'motoModel',
+        'motoPlate', 'motoYearKm', 'status', 'items', 'discount',
+        'subtotal', 'total', 'validityDays', 'paymentTerms', 'notes',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'code', 'customerName', 'customerPhone', 'motoModel',
+        'motoPlate', 'motoYearKm', 'status', 'items', 'discount',
+        'subtotal', 'total', 'validityDays', 'paymentTerms', 'notes',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid &&
+      data.code is string && data.code.size() >= 1 && data.code.size() <= 24 &&
+      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+      data.customerPhone is string && data.customerPhone.size() <= 30 &&
+      data.motoModel is string && data.motoModel.size() >= 1 && data.motoModel.size() <= 100 &&
+      data.motoPlate is string && data.motoPlate.size() <= 20 &&
+      data.motoYearKm is string && data.motoYearKm.size() <= 50 &&
+      data.status in ['Rascunho', 'Enviado', 'Aprovado', 'Recusado'] &&
+      isValidItemsList(data.items) &&
+      data.discount is number && data.discount >= 0 &&
+      data.subtotal is number && data.subtotal >= 0 &&
+      data.total is number && data.total >= 0 &&
+      data.validityDays is number && data.validityDays >= 1 && data.validityDays <= 365 &&
+      data.paymentTerms is string && data.paymentTerms.size() <= 120 &&
+      data.notes is string && data.notes.size() <= 1000 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    function isValidServiceOrder(data) {
+      return data.keys().hasAll([
+        'ownerId', 'code', 'quoteId', 'customerName', 'customerPhone',
+        'motoModel', 'motoPlate', 'motoKm', 'mechanicName', 'status',
+        'paymentStatus', 'reportedIssue', 'technicalNotes', 'checklist',
+        'items', 'discount', 'total', 'stockDeducted', 'estimatedDelivery',
+        'createdAt', 'updatedAt'
+      ]) && data.keys().hasOnly([
+        'ownerId', 'code', 'quoteId', 'customerName', 'customerPhone',
+        'motoModel', 'motoPlate', 'motoKm', 'mechanicName', 'status',
+        'paymentStatus', 'reportedIssue', 'technicalNotes', 'checklist',
+        'items', 'discount', 'total', 'stockDeducted', 'estimatedDelivery',
+        'createdAt', 'updatedAt'
+      ]) &&
+      data.ownerId is string && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid &&
+      data.code is string && data.code.size() >= 1 && data.code.size() <= 24 &&
+      data.quoteId is string && data.quoteId.size() <= 128 &&
+      data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 100 &&
+      data.customerPhone is string && data.customerPhone.size() <= 30 &&
+      data.motoModel is string && data.motoModel.size() >= 1 && data.motoModel.size() <= 100 &&
+      data.motoPlate is string && data.motoPlate.size() <= 20 &&
+      data.motoKm is string && data.motoKm.size() <= 30 &&
+      data.mechanicName is string && data.mechanicName.size() <= 80 &&
+      data.status in ['Aberta', 'Em Servico', 'Aguardando Peca', 'Pronta', 'Entregue'] &&
+      data.paymentStatus in ['Pendente', 'Pago'] &&
+      data.reportedIssue is string && data.reportedIssue.size() <= 1000 &&
+      data.technicalNotes is string && data.technicalNotes.size() <= 1500 &&
+      data.checklist is string && data.checklist.size() <= 500 &&
+      isValidItemsList(data.items) &&
+      data.discount is number && data.discount >= 0 &&
+      data.total is number && data.total >= 0 &&
+      data.stockDeducted is bool &&
+      data.estimatedDelivery is string && data.estimatedDelivery.size() <= 40 &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp;
+    }
+
+    match /workshopSettings/{userId} {
+      allow get: if isVerified() && isValidId(userId) && userId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(userId) && userId == request.auth.uid &&
+        isValidWorkshopSettings(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(userId) && userId == request.auth.uid &&
+        isValidWorkshopSettings(incoming()) &&
+        existing().ownerId == request.auth.uid && incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'workshopName', 'phone', 'address', 'cnpj', 'warrantyText',
+            'defaultValidityDays', 'updatedAt'
+          ]) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['nextQuoteSeq', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['nextOrderSeq', 'updatedAt'])
+        );
+      allow delete: if isVerified() && isValidId(userId) && userId == request.auth.uid;
+    }
+
+    match /inventory/{itemId} {
+      allow get: if isVerified() && isValidId(itemId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(itemId) &&
+        isValidInventoryItem(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(itemId) &&
+        isValidInventoryItem(incoming()) &&
+        existing().ownerId == request.auth.uid && incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['quantity', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name', 'sku', 'category', 'brand', 'compatibility', 'location',
+            'quantity', 'minQuantity', 'costPrice', 'salePrice', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(itemId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /quotes/{quoteId} {
+      allow get: if isVerified() && isValidId(quoteId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(quoteId) &&
+        isValidQuote(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(quoteId) &&
+        isValidQuote(incoming()) &&
+        existing().ownerId == request.auth.uid && incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        existing().status != 'Recusado' &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerName', 'customerPhone', 'motoModel', 'motoPlate', 'motoYearKm',
+            'status', 'items', 'discount', 'subtotal', 'total', 'validityDays',
+            'paymentTerms', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(quoteId) && existing().ownerId == request.auth.uid;
+    }
+
+    match /serviceOrders/{orderId} {
+      allow get: if isVerified() && isValidId(orderId) && existing().ownerId == request.auth.uid;
+      allow list: if isVerified() && existing().ownerId == request.auth.uid;
+      allow create: if isVerified() && isValidId(orderId) &&
+        isValidServiceOrder(incoming()) &&
+        incoming().createdAt == request.time && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(orderId) &&
+        isValidServiceOrder(incoming()) &&
+        existing().ownerId == request.auth.uid && incoming().ownerId == existing().ownerId &&
+        incoming().createdAt == existing().createdAt && incoming().updatedAt == request.time &&
+        existing().status != 'Entregue' &&
+        (
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['paymentStatus', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['stockDeducted', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'customerName', 'customerPhone', 'motoModel', 'motoPlate', 'motoKm',
+            'mechanicName', 'status', 'paymentStatus', 'reportedIssue', 'technicalNotes',
+            'checklist', 'items', 'discount', 'total', 'stockDeducted',
+            'estimatedDelivery', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerified() && isValidId(orderId) && existing().ownerId == request.auth.uid;
+    }
+  }
+}

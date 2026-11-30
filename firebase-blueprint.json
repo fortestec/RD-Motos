@@ -1,0 +1,387 @@
+{
+  "entities": {
+    "WorkshopSettings": {
+      "title": "WorkshopSettings",
+      "description": "Configurações da oficina RD Motos por usuário proprietário.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "UID do proprietário autenticado",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "workshopName": {
+          "type": "string",
+          "description": "Nome da oficina",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "phone": {
+          "type": "string",
+          "description": "Telefone / WhatsApp da oficina",
+          "maxLength": 30
+        },
+        "address": {
+          "type": "string",
+          "description": "Endereço da oficina",
+          "maxLength": 200
+        },
+        "cnpj": {
+          "type": "string",
+          "description": "CNPJ ou documento da oficina",
+          "maxLength": 30
+        },
+        "warrantyText": {
+          "type": "string",
+          "description": "Texto padrão de garantia e observações",
+          "maxLength": 500
+        },
+        "defaultValidityDays": {
+          "type": "number",
+          "description": "Validade padrão de orçamentos em dias"
+        },
+        "nextQuoteSeq": {
+          "type": "number",
+          "description": "Próximo número sequencial de orçamento"
+        },
+        "nextOrderSeq": {
+          "type": "number",
+          "description": "Próximo número sequencial de ordem de serviço"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de criação"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Data de atualização"
+        }
+      },
+      "required": [
+        "ownerId",
+        "workshopName",
+        "phone",
+        "address",
+        "cnpj",
+        "warrantyText",
+        "defaultValidityDays",
+        "nextQuoteSeq",
+        "nextOrderSeq",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "InventoryItem": {
+      "title": "InventoryItem",
+      "description": "Item de estoque da oficina (peças, óleos, pneus, insumos).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "sku": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Pecas",
+            "Oleos",
+            "Pneus",
+            "Freios",
+            "Transmissao",
+            "Eletrica",
+            "Motor",
+            "Acessorios",
+            "Outros"
+          ]
+        },
+        "brand": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "compatibility": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "location": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "quantity": {
+          "type": "number"
+        },
+        "minQuantity": {
+          "type": "number"
+        },
+        "costPrice": {
+          "type": "number"
+        },
+        "salePrice": {
+          "type": "number"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "name",
+        "sku",
+        "category",
+        "brand",
+        "compatibility",
+        "location",
+        "quantity",
+        "minQuantity",
+        "costPrice",
+        "salePrice",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Quote": {
+      "title": "Quote",
+      "description": "Orçamento para cliente com itens de peça e mão de obra.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "motoModel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "motoPlate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "motoYearKm": {
+          "type": "string",
+          "maxLength": 50
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Rascunho", "Enviado", "Aprovado", "Recusado"]
+        },
+        "items": {
+          "type": "array",
+          "description": "Lista limitada a 50 itens de peças e serviços"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "validityDays": {
+          "type": "number"
+        },
+        "paymentTerms": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "customerName",
+        "customerPhone",
+        "motoModel",
+        "motoPlate",
+        "motoYearKm",
+        "status",
+        "items",
+        "discount",
+        "subtotal",
+        "total",
+        "validityDays",
+        "paymentTerms",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Ordem de Serviço (OS) da oficina RD Motos.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 24
+        },
+        "quoteId": {
+          "type": "string",
+          "maxLength": 128
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "customerPhone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "motoModel": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "motoPlate": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "motoKm": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "mechanicName": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Aberta", "Em Servico", "Aguardando Peca", "Pronta", "Entregue"]
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pendente", "Pago"]
+        },
+        "reportedIssue": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "technicalNotes": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "checklist": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "items": {
+          "type": "array",
+          "description": "Lista limitada a 50 itens de peças e serviços"
+        },
+        "discount": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "stockDeducted": {
+          "type": "boolean"
+        },
+        "estimatedDelivery": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "code",
+        "quoteId",
+        "customerName",
+        "customerPhone",
+        "motoModel",
+        "motoPlate",
+        "motoKm",
+        "mechanicName",
+        "status",
+        "paymentStatus",
+        "reportedIssue",
+        "technicalNotes",
+        "checklist",
+        "items",
+        "discount",
+        "total",
+        "stockDeducted",
+        "estimatedDelivery",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/workshopSettings/{userId}": {
+      "schema": { "$ref": "#/entities/WorkshopSettings" },
+      "description": "Configurações exclusivas da oficina do usuário"
+    },
+    "/inventory/{itemId}": {
+      "schema": { "$ref": "#/entities/InventoryItem" },
+      "description": "Itens do estoque de peças e insumos da oficina"
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/Quote" },
+      "description": "Orçamentos criados pela oficina"
+    },
+    "/serviceOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/ServiceOrder" },
+      "description": "Ordens de serviço da oficina"
+    }
+  }
+}
